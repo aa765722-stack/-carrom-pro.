@@ -13,14 +13,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev automake autopoint gettext
           pip install --upgrade pip setuptools wheel
-          pip install buildozer==1.5.0 cython==0.29.36
+          pip install git+https://github.com cython==0.29.36
       - name: Initialize and Build APK
         run: |
           buildozer init
-          sed -i 's/title = My Application/title = Carrom Pro/g' buildozer.spec
-          sed -i 's/package.name = myapp/package.name = carrompro/g' buildozer.spec
-          sed -i 's/requirements = python3,kivy/requirements = python3,kivy==2.3.0/g' buildozer.spec
-          sed -i 's/#android.accept_sdk_license = False/android.accept_sdk_license = True/g' buildozer.spec
+          cat << 'EOF' >> buildozer.spec
+          title = Carrom Pro
+          package.name = carrompro
+          package.domain = org.carrom
+          requirements = python3,kivy==2.3.0
+          android.api = 33
+          android.minapi = 21
+          android.ndk = 25b
+          android.accept_sdk_license = True
+          EOF
           buildozer -v android debug
       - name: Upload APK
         uses: actions/upload-artifact@v4
